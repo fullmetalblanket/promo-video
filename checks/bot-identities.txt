@@ -1,0 +1,4 @@
+# Bot authors a pushed commit may carry next to this checkout's own identity (bots whose update branches get merged
+# here), one `name <address>` per line, matched exactly: the address is the bot's documented no-reply one. The
+# committer is always the checkout's own.
+dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>

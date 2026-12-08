@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs the MAIN checkout's checks/scan.py (never a worktree's copy) over the staged change: the private lists of all
+# registered projects, plus the generic checks. hooks/clean-check goes first and lets the staged change through (it is
+# what is being committed).
+set -u
+# git here reads the real objects, never a replace ref's stand-in
+export GIT_NO_REPLACE_OBJECTS=1
+
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+"$main/hooks/clean-check" "$main" --index-ok || exit 1
+exec python3 -I "$main/checks/scan.py" staged

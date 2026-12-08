@@ -1,0 +1,104 @@
+<template id="captions-template" data-composition-id="captions" data-width="__W__" data-height="__H__">
+<script src="vendor/gsap/gsap.min.js"></script>
+
+<style>
+  __FONT_FACE__
+  :root { --cap-ink: __INK__; --cap-canvas: __CANVAS__; --cap-accent: __ACCENT__; --cap-band-top: __BAND_TOP__px; --cap-band-height: __BAND_H__px; }
+  #captions-root { position: absolute; inset: 0; pointer-events: none; }
+  .caption-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+  .caption-stage {
+    position: absolute; left: 0; right: 0;
+    top: var(--cap-band-top); height: var(--cap-band-height);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .caption-group { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  .caption-pill { max-width: 78%; padding: 0 24px 18px; }
+  /* TC-2: captions sit in no box, with a strong soft shadow, and the word being spoken takes the accent */
+  .caption-line {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.1em 0.3em;
+    font-family: __FACE_STACK__; font-weight: __WEIGHT__; font-size: __PX__px; text-transform: __TRANSFORM__;
+    line-height: 1.1; letter-spacing: __TRACKING__;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.7);
+  }
+  .caption-word { display: inline-block; padding: 0 0.03em; color: color-mix(in srgb, var(--cap-ink) 64%, var(--cap-canvas)); }
+  .caption-word.is-active { color: var(--cap-accent); }
+  .caption-word.is-spoken { color: var(--cap-ink); }
+</style>
+
+<div id="captions-root" data-composition-id="captions" data-timeline-locked data-start="0" data-duration="__DUR__" data-fps="30" data-width="__W__" data-height="__H__">
+  <div class="caption-layer" aria-hidden="true">
+    <div id="caption-stage" class="caption-stage"></div>
+  </div>
+</div>
+
+<script>
+  // groups from caption_groups.json (scripts/audio/narration.py), injected by captions.py (scripts/film/)
+  var GROUPS = __GROUPS__;
+  var DURATION = __DUR__;
+
+  // join short groups into whole phrases (up to about 38 characters, always breaking at punctuation)
+  GROUPS = (function (src) {
+    var out = [], cur = null, MAX = 38;
+    var text = function (ws) { return ws.map(function (w) { return w.text; }).join(" "); };
+    src.forEach(function (g) {
+      if (cur && (cur.frame !== g.frame || (text(cur.words) + " " + text(g.words)).length > MAX)) { out.push(cur); cur = null; }
+      if (!cur) cur = { frame: g.frame, start: g.start, end: g.end, words: [] };
+      cur.words = cur.words.concat(g.words); cur.end = g.end;
+      if (/[.?!,]$/.test(g.words[g.words.length - 1].text)) { out.push(cur); cur = null; }
+    });
+    if (cur) out.push(cur);
+    return out;
+  })(GROUPS);
+
+  (function () {
+    var stage = document.getElementById("caption-stage");
+    GROUPS.forEach(function (group, g) {
+      var groupEl = document.createElement("div");
+      groupEl.className = "caption-group";
+      groupEl.id = "caption-group-" + g;
+      var pill = document.createElement("div");
+      pill.className = "caption-pill";
+      var line = document.createElement("div");
+      line.className = "caption-line";
+      group.words.forEach(function (w, i) {
+        var span = document.createElement("span");
+        span.className = "caption-word";
+        span.id = "caption-word-" + g + "-" + i;
+        span.textContent = String(w.text);
+        line.appendChild(span);
+      });
+      pill.appendChild(line);
+      groupEl.appendChild(pill);
+      stage.appendChild(groupEl);
+    });
+
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+    GROUPS.forEach(function (group, g) {
+      var groupEl = document.getElementById("caption-group-" + g);
+      var words = group.words;
+      var next = GROUPS[g + 1];
+      var start = Math.max(0, Number(group.start));
+      var end = next ? Math.min(Number(next.start), Number(group.end) + 0.3) : DURATION;
+      if (end <= start) end = start + 0.01;
+      tl.set(groupEl, { opacity: 1 }, start);
+      tl.set(groupEl, { opacity: 0 }, end);
+      // className sets are seek-safe (gsap.set applies on frame-by-frame seeks; callbacks would not fire)
+      words.forEach(function (w, i) {
+        var el = document.getElementById("caption-word-" + g + "-" + i);
+        var at = Math.max(start, Number(w.start));
+        tl.set(el, { className: "caption-word" }, start);
+        tl.set(el, { className: "caption-word is-active" }, at);
+        tl.fromTo(el, { scale: 0.97 }, { scale: 1, duration: 0.14, ease: "power2.out" }, at);
+        if (i + 1 < words.length) tl.set(el, { className: "caption-word is-spoken" }, Math.max(start, Number(words[i + 1].start)));
+      });
+      if (words.length) {
+        var lastEl = document.getElementById("caption-word-" + g + "-" + (words.length - 1));
+        tl.set(lastEl, { className: "caption-word is-spoken" }, Math.min(end, Number(words[words.length - 1].end) + 0.1));
+      }
+    });
+    tl.to({}, { duration: DURATION }, 0);
+    window.__timelines["captions"] = tl;
+  })();
+</script>
+</template>

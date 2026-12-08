@@ -1,0 +1,5 @@
+# The only audio, image, font or video files this repository may hold: sha256, then the path from the repository
+# root. checks/scan.py refuses any other media file, and one of these whose bytes change. Adding a line is a reviewed
+# change.
+a67d5a76e682388a75d7701be3e25789f526976a875ce53dcd13ef78203d03e4 skill/packs/plain/assets/example-logo.png
+be62845bdbb87624cbac10eac2669e08baa1d203c9579d23657450e2017a44e0 skill/packs/plain/assets/example-stinger.wav

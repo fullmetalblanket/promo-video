@@ -1,0 +1,9 @@
+# numpy for the skill's motion-trace and frame-backstop tests, installed with --require-hashes --only-binary=:all:
+# --no-deps into a temp dir for CPython 3.12. The hashes cover the CPython 3.12 linux x86_64 wheel and the macOS arm64
+# wheels; no other platform installs from this file.
+numpy==2.4.6 \
+    --hash=sha256:90f9849678c75fe7afa2d348ac842c168b0a4d3d61919687216dfc547976d853 \
+    --hash=sha256:ebfb099f8dcf083deef3ac1ca4c1503f387cf76296fcb3816b66f5ecb5f54fdb \
+    --hash=sha256:3213d622a0283a39a93d188f3cf72b26862df52fbb4ca3697f51705016523d41
+# Pillow at the pin pyrun.py uses, every wheel hash, for the image-input tests
+-r ../requirements/requirements-pillow.txt

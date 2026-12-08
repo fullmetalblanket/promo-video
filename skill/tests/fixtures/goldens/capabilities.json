@@ -1,0 +1,58 @@
+{
+ "argv": true,
+ "back_to": true,
+ "cost": true,
+ "export_dir": true,
+ "gates": {
+  "brief": {
+   "payload": "revision.approve [\"brief\"] | revision.notes",
+   "step": "review:brief"
+  },
+  "cut": {
+   "payload": "revision.approve [\"<cut>\"] | revision.scenes [{cut, scene, notes}] | revision.notes",
+   "step": "review:<cut> (review:both in both mode)"
+  },
+  "drafts": {
+   "payload": "revision.approve [\"drafts-<cut>\"] | revision.scenes [{cut, scene, notes}] | revision.notes",
+   "step": "review:drafts-<cut>"
+  },
+  "music": {
+   "payload": "revision.choose {\"music\": \"<option id>\"} | revision.notes (new options)",
+   "step": "review:music"
+  },
+  "publish": {
+   "payload": "revision.approve [\"publish\"] | revision.notes with revision.cuts",
+   "step": "review:publish"
+  },
+  "script": {
+   "payload": "revision.approve [\"script\"] | revision.notes",
+   "step": "review:script"
+  },
+  "voice": {
+   "payload": "revision.choose {\"voice\": \"<option id>\"} | revision.notes (new samples)",
+   "step": "review:voice"
+  },
+  "voiceover": {
+   "payload": "revision.approve [\"voiceover\"] | revision.regenerate_lines [N | {line, text}] | revision.notes (a new take of the full script)",
+   "step": "review:voiceover"
+  }
+ },
+ "headless": false,
+ "modes": [
+  "gated",
+  "auto"
+ ],
+ "packs": true,
+ "prior_promo": true,
+ "reopen_after_done": true,
+ "reopen_audio": true,
+ "scene_tweaks": true,
+ "script_review": true,
+ "skill_version": "<SKILL_VERSION>",
+ "step_kind": true,
+ "step_parts": [
+  "fetch",
+  "direction"
+ ],
+ "supplemental_sources": true
+}

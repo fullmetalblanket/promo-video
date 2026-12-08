@@ -1,0 +1,39 @@
+# Five-word runs the run check passes although a registered project's private text also holds them: generic wording
+# only, never a project's own phrasing (a run that is itself private is fixed in the text, not listed here). One
+# `<five words> | <reason>` per line; a line with no reason, or holding a registered term, refuses the scan. Each
+# allowed run that fires is printed. Changes are reviewed like the rest of checks/.
+gemini 2 5 flash preview | the public Gemini TTS model id the base defaults to, gemini-2.5-flash-preview-tts
+2 5 flash preview tts | the second window of that public model id
+test base has no pack | the base's own test module name, test_base_has_no_pack_terms, which tests/goldens.py imports
+base has no pack terms | the second window of that module name
+look fixed end card logo | the settings.json key path look.fixed.end_card.logo, which the golden schedule masks
+provider google cloud tts model | the voice keys of references/defaults.json (provider, the public Google Cloud TTS id, then model), also passed as --provider and --model
+a za z0 9 a | the regex character class [A-Za-z0-9] written twice in a row (promo.py FAMILY_NAME and TITLE)
+za z0 9 a za | the next window of that regex
+z0 9 a za z0 | the next window of that regex
+9 a za z0 9 | the next window of that regex
+a z 2 3 a | the language-code regex [a-z]{2,3}-[A-Z]{2} (promo.py LANGUAGE, VOICE_NAME)
+z 2 3 a z | the next window of that regex
+2 3 a z 2 | the next window of that regex
+3 a z 2 chirp3 | the voice-name regex for Google's public voice names, <language>-Chirp3-HD-<name> (promo.py VOICE_NAME)
+a z 2 chirp3 hd | the next window of that regex
+z 2 chirp3 hd a | the next window of that regex
+2 chirp3 hd a za | the next window of that regex
+chirp3 hd a za z | the next window of that regex
+hd a za z 2 | the next window of that regex
+a za z 2 40 | the voice-name part of that regex, [A-Za-z]{2,40}
+y m dt h m | the ISO 8601 UTC time format %Y-%m-%dT%H:%M:%SZ (promo.py now and its parser)
+m dt h m sz | the second window of that format
+headless venv dir version trace | the PROMOSKILL_ environment variable names the base defines (scripts/qa/trace.mjs KNOWN_ENV)
+venv dir version trace no | the next window of that list
+dir version trace no sandbox | the next window of that list
+version trace no sandbox test | the next window of that list
+trace no sandbox test python | the next window of that list
+no sandbox test python test | the next window of that list
+sandbox test python test site | the next window of that list
+model family name top tweak | the job's model_family block and its keys name, top and tweak (references/job.example.json)
+words per second sw 12 | a check id of the base, words-per-second, with its rule SW-12
+part name lead max words | the keys of a closing-sequence rule's params (part, name, lead, max_words), as the base's rule schema reads them
+name lead max words 7 | the next window of those keys, with a test's value
+lead max words 7 said | the next window, with the said key
+max words 7 said from | the next window, with said's from key

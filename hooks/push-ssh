@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# What core.sshCommand runs in this checkout (setup.sh points it here); nothing else is supposed to open the deploy
+# key. Before the key is touched it exits with an error if any variable named in the no-push list has been set (an
+# agent lane's harness sets one), which catches a lane's plain push. A lane that empties its environment or brings its
+# own ssh command gets past this; stopping that is the job of the project that runs the lane.
+set -u
+# git here reads the real objects, never a replace ref's stand-in
+export GIT_NO_REPLACE_OBJECTS=1
+
+here=$(cd "$(dirname "$0")" && pwd -P)
+root=$(dirname "$here")
+list="$root/.local/no-push-env"
+
+refuse() {
+  echo "push-ssh: refused: $1" >&2
+  exit 1
+}
+
+[ -f "$list" ] || refuse "the no-push list is missing: run setup.sh"
+while IFS= read -r name || [ -n "$name" ]; do
+  case "$name" in '' | '#'*) continue ;; esac
+  case "$name" in *[!_0-9A-Za-z]* | [0-9]*) refuse "a line of the no-push list is not a variable name" ;; esac
+  if [ -n "${!name+x}" ]; then
+    refuse "$name is set: only the maintainer pushes from this checkout"
+  fi
+done <"$list"
+
+# git may first ask for the ssh flavour with -G, which only prints settings and opens no connection
+if [ "${1:-}" = "-G" ]; then exec ssh -F /dev/null "$@"; fi
+
+# A push (anything but a fetch's upload-pack) goes ahead only after hooks/push scanned it: the nonce it passes must
+# match its marker, which must be under 10 minutes old, and the marker is deleted here so it serves one push only.
+# A push that skipped the hooks has no nonce.
+case "${*: -1}" in
+  git-upload-pack\ *) ;;
+  *)
+    marker="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.local/push-scan"
+    [ -n "${PROMO_PUSH_NONCE:-}" ] && [ -f "$marker" ] || refuse "push with hooks/push, which scans what goes out first"
+    want=$(sed -n 's/^nonce-sha256 \([0-9a-f]\{64\}\)$/\1/p' "$marker")
+    stamp=$(sed -n 's/^time \([0-9][0-9]*\)$/\1/p' "$marker")
+    rm -f "$marker"
+    [ -n "$want" ] && [ -n "$stamp" ] || refuse "the scan marker is malformed: push with hooks/push"
+    if command -v shasum >/dev/null 2>&1; then got=$(printf '%s' "$PROMO_PUSH_NONCE" | shasum -a 256 | cut -d' ' -f1)
+    else got=$(printf '%s' "$PROMO_PUSH_NONCE" | sha256sum | cut -d' ' -f1); fi
+    [ "$got" = "$want" ] || refuse "the nonce does not match the scan marker: push with hooks/push"
+    age=$(($(date +%s) - stamp))
+    [ "$age" -ge 0 ] && [ "$age" -le 600 ] || refuse "the scan marker is older than 10 minutes: push with hooks/push again"
+    ;;
+esac
+
+key="$root/.secrets/deploy_key"
+[ -f "$key" ] || refuse "no deploy key at .secrets/deploy_key: run setup.sh"
+[ -f "$root/.local/known_hosts" ] || refuse ".local/known_hosts is missing: run setup.sh"
+
+exec ssh -F /dev/null -i "$key" -o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=yes \
+  -o UserKnownHostsFile="$root/.local/known_hosts" "$@"

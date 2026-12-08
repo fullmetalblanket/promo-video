@@ -1,0 +1,85 @@
+{
+  "mode": "gated",
+  "builder_model": {
+    "brief": "top",
+    "build": "top",
+    "revision": "tweak",
+    "_evidence": "references/builder-models.md: new films use the stronger of the job's two models and small edits the cheaper one; each brand pack keeps the reasons in its own builder-models.md"
+  },
+  "length_s": {
+    "min": 60,
+    "max": 75
+  },
+  "holds_s": {
+    "screen": 2.0,
+    "prop_min": 1.5,
+    "prop_max": 2.0,
+    "end_card": 6.95
+  },
+  "voice": {
+    "provider": "google-cloud-tts",
+    "model": "chirp3-hd",
+    "language": "en-US",
+    "voice": "Algieba",
+    "direction": "Friendly and unhurried, as if explaining something useful to a colleague: clear, easy pacing, no sales pitch.",
+    "_gemini": "with provider gemini the voice comes from the model gemini_tts.mjs pins; headless runs never use the Gemini free tier",
+    "samples": [
+      "Algieba",
+      "Charon",
+      "Achird",
+      "Sulafat"
+    ]
+  },
+  "music": {
+    "source": "generate",
+    "provider": "lyria-realtime-exp",
+    "bpm": 84,
+    "scale": "D_MAJOR_B_MINOR",
+    "options": null,
+    "_options": "generated takes offered at the music gate: default 2 with source generate, 0 with source file (the upload is always offered)"
+  },
+  "cuts": {
+    "horizontal": {
+      "width": 1920,
+      "height": 1080,
+      "caption_px": 54,
+      "caption_band_top": 900,
+      "caption_band_height": 180
+    },
+    "vertical": {
+      "width": 1080,
+      "height": 1920,
+      "caption_px": 66,
+      "caption_band_top": 1320,
+      "caption_band_height": 210
+    }
+  },
+  "review": {
+    "mode": "per-cut",
+    "gates": {
+      "brief": true,
+      "script": true,
+      "voice": true,
+      "voiceover": true,
+      "music": true,
+      "drafts": true,
+      "cut": true,
+      "publish": true
+    }
+  },
+  "costs": {
+    "cap_usd": 40,
+    "tts_usd_per_million_characters": {
+      "google-cloud-tts": 30,
+      "gemini": 17
+    },
+    "music_usd_per_request": 0.2,
+    "agent_step_usd": {
+      "brief": 6,
+      "script": 2,
+      "build": 10,
+      "qa": 3
+    },
+    "_source": "Chirp 3 HD is list price (Cloud Text-to-Speech, Chirp 3: HD voices). Gemini TTS, Lyria and the agent steps are estimates: the host reports each agent step's real spend with `promo.py done --cost-usd`, which replaces the estimate"
+  }
+}

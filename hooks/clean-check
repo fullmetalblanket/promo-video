@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Run by pre-commit, pre-push and hooks/push before anything in checks/ runs: exits with an error when hooks/,
+# checks/, .gitleaks.toml or setup.sh in the main checkout have a staged, unstaged or untracked change against HEAD,
+# so a changed scan never vouches for itself. With --index-ok (pre-commit) a staged change is allowed, since it is what
+# is being committed; an unstaged or untracked one is still refused. A checkout with no commit yet has nothing to
+# compare with. This is a file in hooks/ too: changing it defeats it, which is why the maintainer also
+# checks the checkout from outside before every push.
+set -u
+# git here reads the real objects, never a replace ref's stand-in
+export GIT_NO_REPLACE_OBJECTS=1
+
+main=$1
+index_ok=${2:-}
+git -C "$main" rev-parse --verify --quiet HEAD >/dev/null || exit 0
+status=$(git -C "$main" status --porcelain --untracked-files=all -- hooks checks .gitleaks.toml setup.sh) || {
+  echo "refused: could not read the checkout's status" >&2
+  exit 1
+}
+if [ "$index_ok" = "--index-ok" ]; then
+  # porcelain's second column is the working tree against the index; untracked files show as ??
+  changed=$(printf '%s\n' "$status" | grep -v '^.  ' | grep -v '^$') || true
+  what="unstaged or untracked"
+else
+  changed=$status
+  what="staged, unstaged or untracked"
+fi
+if [ -n "$changed" ]; then
+  echo "refused: hooks/, checks/, .gitleaks.toml or setup.sh differ from HEAD ($what):" >&2
+  printf '%s\n' "$changed" >&2
+  exit 1
+fi

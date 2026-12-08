@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# The way to push from this checkout: hooks/push [-q] <remote> <refspec>...
+# hooks/clean-check runs first. Then it scans what the refspecs would send before any connection (against the public
+# repo's own refs, read anonymously over https), writes a single-use marker in .local/ (the sha256 of a random nonce
+# and the time), and pushes exactly the scanned commits (<sha>:<ref>) with the nonce in PROMO_PUSH_NONCE. push-ssh refuses a push (a receive-pack) unless the nonce
+# matches and the marker is under 10 minutes old, and deletes the marker as it uses it, so a push that skips the hooks
+# (git push --no-verify) has no key to push with. The pre-push hook still runs as well. Not a hook: git never runs
+# this file itself.
+set -u
+# git here reads the real objects, never a replace ref's stand-in
+export GIT_NO_REPLACE_OBJECTS=1
+
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") || exit 1
+list="$main/.local/no-push-env"
+marker="$main/.local/push-scan"
+zero=0000000000000000000000000000000000000000
+
+refuse() {
+  echo "push: refused: $1" >&2
+  exit 1
+}
+
+[ -f "$list" ] || refuse "the no-push list is missing: run setup.sh"
+while IFS= read -r name || [ -n "$name" ]; do
+  case "$name" in '' | '#'*) continue ;; esac
+  case "$name" in *[!_0-9A-Za-z]* | [0-9]*) refuse "a line of the no-push list is not a variable name" ;; esac
+  if [ -n "${!name+x}" ]; then
+    refuse "$name is set: only the maintainer pushes from this checkout"
+  fi
+done <"$list"
+
+quiet=()
+if [ "${1:-}" = "-q" ]; then
+  quiet=(-q)
+  shift
+fi
+[ $# -ge 2 ] || refuse "usage: hooks/push [-q] <remote> <refspec>..."
+remote=$1
+shift
+case "$remote" in -* | '') refuse "the remote must be a configured remote's name" ;; esac
+url=$(git config --get "remote.$remote.url") || refuse "no remote named $remote"
+
+# the public repo's refs, read anonymously: an ssh GitHub address becomes its https form; a local folder (a test
+# remote) is read as it is
+gh=github.com
+case "$url" in
+  git@"$gh":*) public="https://$gh/${url#git@"$gh":}" ;;
+  ssh://git@"$gh"/*) public="https://$gh/${url#ssh://git@"$gh"/}" ;;
+  https://"$gh"/*) public=$url ;;
+  /*) public=$url ;;
+  *) refuse "remote $remote is not a GitHub address" ;;
+esac
+scratch=$(mktemp -d) || exit 1
+trap 'rm -rf "$scratch"' EXIT
+refs=$(cd "$scratch" && env -i PATH="$PATH" HOME="$scratch" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false SSH_ASKPASS=/usr/bin/false \
+  git -c protocol.allow=never -c protocol.https.allow=always -c protocol.file.allow=always ls-remote "$public") ||
+  refuse "could not read the public repo's refs"
+# the final git push is exec'd, which skips the EXIT trap, so the scratch folder goes now
+rm -rf "$scratch"
+trap - EXIT
+
+lines=""
+exact=()
+for spec in "$@"; do
+  case "$spec" in
+    -* | +* | *'*'* | :* | '') refuse "a refspec is <source>[:<destination>]; no option, force, pattern or deletion: $spec" ;;
+  esac
+  src=${spec%%:*}
+  dst=${spec#*:}
+  [ "$dst" = "$spec" ] && dst=$src
+  local_sha=$(git rev-parse --verify --quiet "$src") || refuse "no such source: $src"
+  case "$dst" in
+    refs/*) ;;
+    *)
+      if git show-ref --verify --quiet "refs/tags/$dst"; then dst="refs/tags/$dst"; else dst="refs/heads/$dst"; fi
+      ;;
+  esac
+  remote_sha=$(printf '%s\n' "$refs" | awk -v r="$dst" '$2 == r { print $1 }')
+  case "$src" in refs/*) local_ref=$src ;; *) local_ref=$(git rev-parse --symbolic-full-name "$src" 2>/dev/null) ;; esac
+  [ -n "$local_ref" ] || local_ref=$src
+  lines="$lines$local_ref $local_sha $dst ${remote_sha:-$zero}"$'\n'
+  exact+=("$local_sha:$dst")
+done
+
+"$main/hooks/clean-check" "$main" || refuse "nothing was pushed"
+printf '%s' "$lines" | python3 -I "$main/checks/scan.py" push "$remote" "$url" || refuse "the scan found something: nothing was pushed"
+
+sha256() {
+  if command -v shasum >/dev/null 2>&1; then shasum -a 256 | cut -d' ' -f1; else sha256sum | cut -d' ' -f1; fi
+}
+nonce=$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')
+[ ${#nonce} -eq 32 ] || refuse "could not make a nonce"
+tmp_marker=$(mktemp "$main/.local/push-scan.XXXXXX") || exit 1
+{
+  echo "nonce-sha256 $(printf '%s' "$nonce" | sha256)"
+  echo "time $(date +%s)"
+} >"$tmp_marker"
+chmod 600 "$tmp_marker"
+mv -f "$tmp_marker" "$marker"
+
+PROMO_PUSH_NONCE="$nonce" exec git push "${quiet[@]+"${quiet[@]}"}" "$remote" "${exact[@]}"

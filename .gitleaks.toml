@@ -1,0 +1,6 @@
+# gitleaks configuration for this repository: the default rules, with no allowlist. checks/scan.py and CI run
+# gitleaks with this file. Test values are built at test time rather than written out.
+title = "promo-video"
+
+[extend]
+useDefault = true

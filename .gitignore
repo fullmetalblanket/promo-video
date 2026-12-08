@@ -1,0 +1,7 @@
+# the deploy key, the local registry and lists, and worktrees: never committed
+.secrets/
+.local/
+.worktrees/
+__pycache__/
+*.pyc
+.DS_Store

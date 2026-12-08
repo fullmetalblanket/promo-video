@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Exits with an error while any variable named in the no-push list has been set (the same test push-ssh makes), then
+# has the MAIN checkout's checks/scan.py (never a worktree's copy) look at every commit and tag on its way out, the ref
+# names, the identity and the resulting tree. git runs this hook after connecting, so push-ssh has already run; this
+# hook is what keeps the pack from being sent. hooks/clean-check runs before the scan.
+set -u
+# git here reads the real objects, never a replace ref's stand-in
+export GIT_NO_REPLACE_OBJECTS=1
+
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+list="$main/.local/no-push-env"
+if [ ! -f "$list" ]; then
+  echo "pre-push: refused: the no-push list is missing: run setup.sh" >&2
+  exit 1
+fi
+while IFS= read -r name || [ -n "$name" ]; do
+  case "$name" in '' | '#'*) continue ;; esac
+  case "$name" in *[!_0-9A-Za-z]* | [0-9]*)
+    echo "pre-push: refused: a line of the no-push list is not a variable name" >&2
+    exit 1
+    ;;
+  esac
+  if [ -n "${!name+x}" ]; then
+    echo "pre-push: refused: $name is set: only the maintainer pushes from this checkout" >&2
+    exit 1
+  fi
+done <"$list"
+
+"$main/hooks/clean-check" "$main" || exit 1
+exec python3 -I "$main/checks/scan.py" push "$1" "$2"

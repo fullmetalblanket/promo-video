@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "brand": {"name": "plain", "written": "Example Films", "spoken": "Example Films", "archive_prefix": "example-films"},
+ "item": {"default_noun": "item"},
+ "look": {"spec": "look.md", "palette": []},
+ "end_card": {
+  "logo": "assets/example-logo.png",
+  "logo_name": "example-logo.png",
+  "line": "Made with Example Films.",
+  "sound": {"file": "assets/example-stinger.wav", "sha256": "be62845bdbb87624cbac10eac2669e08baa1d203c9579d23657450e2017a44e0",
+            "lead_s": 0.05, "hold_s": 6.0}
+ },
+ "rules": [
+  {"rule": "EL-2", "check": "close-line", "type": "closing-sequence", "params": {"part": "close", "line": "Made with Example Films."}}
+ ],
+ "terms": ["Example Films"]
+}

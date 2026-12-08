@@ -1,0 +1,106 @@
+{
+ "builder_model": {
+  "_evidence": "references/builder-models.md: new films use the stronger of the job's two models and small edits the cheaper one; each brand pack keeps the reasons in its own builder-models.md",
+  "brief": "test-top-model",
+  "build": "test-top-model",
+  "revision": "test-tweak-model"
+ },
+ "cuts": {
+  "horizontal": {
+   "caption_band_height": 180,
+   "caption_band_top": 900,
+   "caption_px": 54,
+   "deliverable": "Acme Desk Lamp - Launch - Horizontal.mp4",
+   "film_id": "acme-desk-lamp-promo-golden01-horizontal",
+   "height": 1080,
+   "project": "<VIDEO>/out/videos/acme-desk-lamp-promo",
+   "width": 1920
+  },
+  "vertical": {
+   "caption_band_height": 210,
+   "caption_band_top": 1320,
+   "caption_px": 66,
+   "deliverable": "Acme Desk Lamp - Launch - Vertical.mp4",
+   "film_id": "acme-desk-lamp-promo-golden01-vertical",
+   "height": 1920,
+   "project": "<VIDEO>/out/videos/acme-desk-lamp-promo-vertical",
+   "width": 1080
+  }
+ },
+ "demo": null,
+ "engine": "hyperframes@latest (resolved and recorded at render)",
+ "holds_s": {
+  "end_card": 6.95,
+  "prop_max": 2.0,
+  "prop_min": 1.5,
+  "screen": 2.0
+ },
+ "intent": "product demo",
+ "job": "acme-desk-lamp-promo",
+ "length_s": {
+  "max": 60,
+  "min": 45
+ },
+ "look": {
+  "client": {
+   "accent": null,
+   "face": null,
+   "face_from": null,
+   "ground": null,
+   "ink": null,
+   "palette": []
+  },
+  "fixed": {
+   "captions": "word-timed, no box, soft shadow, active word in the accent (TC-1, TC-2)",
+   "end_card": {
+    "call_to_action": false,
+    "client_branding": false,
+    "hold_s": 6.95,
+    "line": "Made with <term-763705>.",
+    "logo": "assets/example-logo.png"
+   },
+   "palette": [],
+   "spec": "look.md",
+   "stage": "a single three.js world inside one WebGL canvas, lit 3D stage with depth (CL-1)"
+  }
+ },
+ "model_family": "test-family",
+ "music": {
+  "_options": "generated takes offered at the music gate: default 2 with source generate, 0 with source file (the upload is always offered)",
+  "bpm": null,
+  "file": null,
+  "options": null,
+  "provider": "lyria-realtime-exp",
+  "scale": "D_MAJOR_B_MINOR",
+  "source": "generate"
+ },
+ "page": null,
+ "review": {
+  "gates": {
+   "brief": true,
+   "cut": true,
+   "drafts": true,
+   "music": true,
+   "publish": true,
+   "script": true,
+   "voice": true,
+   "voiceover": true
+  },
+  "mode": "per-cut"
+ },
+ "skill_version": "<SKILL_VERSION>",
+ "title": "Acme Desk Lamp - Launch",
+ "voice": {
+  "direction": "Friendly and unhurried, as if explaining something useful to a colleague: clear, easy pacing, no sales pitch.",
+  "language": "en-US",
+  "model": "chirp3-hd",
+  "provider": "google-cloud-tts",
+  "samples": [
+   "Algieba",
+   "Charon",
+   "Achird",
+   "Sulafat"
+  ],
+  "voice": "Algieba"
+ }
+}

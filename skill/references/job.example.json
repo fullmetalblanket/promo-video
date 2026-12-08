@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "pack": {"brand": "plain"},
+ "project_root": "/tmp/promo-video/example-project",
+ "output_dir": "/tmp/promo-video/example",
+ "title": "Acme Desk Lamp - Launch",
+ "film_name": "acme-desk-lamp-promo",
+ "item": {"name": "Acme Desk Lamp", "noun": "lamp"},
+ "sources": {"folders": []},
+ "answers": {"intent": "product demo", "audience": "people furnishing a home office", "must_include": [], "notes": null},
+ "length_s": {"min": 45, "max": 60},
+ "voice": {"provider": "google-cloud-tts"},
+ "music": {"source": "generate", "file": null, "bpm": null},
+ "cuts": ["horizontal", "vertical"],
+ "review": {"mode": "per-cut"},
+ "builder_model": {},
+ "model_family": {"name": "<your model family>", "top": "<model id for new films>", "tweak": "<model id for small edits>"},
+ "revision": {"notes": null, "notes_file": null, "screenshots": [], "approve": [], "listened": [], "frames_reviewed": [], "reviewed_by": null}
+}
